@@ -1,0 +1,315 @@
+{
+  "acceptance_id": "PA-05",
+  "requirement_id": "P-05",
+  "stale_and_preview_ordering_cases": [
+    {
+      "id": "PA05-CASE-01",
+      "title": "预览「资料/我的介绍.md」后修改草稿、勾选、授权或目标，旧 token 必须返回 stale 且零创建",
+      "initial_target": { "folderPath": "资料", "basename": "我的介绍" },
+      "expected_path": "资料/我的介绍.md",
+      "mutations_invalidating_token": [
+        "修改任意已填字段文本",
+        "修改字段文本后再改回原值（revision 仍递增，旧 token 必须失效）",
+        "切换任意字段的写入勾选状态",
+        "切换健康字段同意状态",
+        "更换目标文件夹（例如从「资料」改为根目录 \"\"）",
+        "更换目标文件名（例如改为「我的介绍2」，再改回「我的介绍」）"
+      ],
+      "expected_old_token_confirm": { "kind": "blocked", "issue": "stale" },
+      "expected_create_calls_on_stale": 0,
+      "expected_latest_token_confirm": { "kind": "created", "path": "资料/我的介绍.md" },
+      "byte_equality_assertion": "新建文件磁盘 UTF-8 字节 === Snapshot.source 的 UTF-8 编码 === 屏幕只读预览完整源文"
+    },
+    {
+      "id": "PA05-CASE-02",
+      "title": "两次异步预览倒序返回，旧请求序号结果不得覆盖新快照且旧 token 无法提交",
+      "sequence": [
+        "发起预览请求 #1（revision=3, target=资料/旧预览.md），模拟延迟 200ms 返回",
+        "修改草稿/目标，发起预览请求 #2（revision=4, target=资料/新预览.md），模拟 20ms 先返回",
+        "请求 #1 在 200ms 后迟到返回"
+      ],
+      "expected_ui_snapshot_path": "资料/新预览.md",
+      "expected_old_request_behavior": "请求 #1 校验会话/revision/请求序号不匹配后被丢弃，不覆盖界面与当前有效快照；若强行用请求 #1 的 token 调用 confirm，返回 { kind: 'blocked', issue: 'stale' } 且 create 调用数为 0"
+    },
+    {
+      "id": "PA05-CASE-03",
+      "title": "三项计数（count / healthCount / excludedCount）与关闭唯一写入项返回 empty",
+      "draft_with_one_included": {
+        "revision": 6,
+        "dimensions": ["work", "health", "preferences"],
+        "fields": {
+          "work.role": { "selected": true, "value": "我在纸舟工作室设计展板。", "include": true, "valueRevision": 1 },
+          "work.field": { "selected": true, "value": "平面与展览设计", "include": false, "valueRevision": 2 },
+          "health.accommodations": { "selected": true, "value": "希望会场安静", "include": true, "valueRevision": 3 },
+          "preferences.routines": { "selected": true, "value": "   \t\n ", "include": true, "valueRevision": 4 }
+        }
+      },
+      "expected_counts_step1": {
+        "count": 1,
+        "healthCount": 0,
+        "excludedCount": 2,
+        "ui_summary_line": "纳入 1 项，其中健康 0 项；已填写但未纳入 2 项",
+        "note": "纯空格项不计入 excludedCount；未勾写入的非空普通项 + 未同意的非空健康项共 2 项"
+      },
+      "step2_mutation": "关闭唯一写入项 work.role 的写入勾选",
+      "expected_step2": {
+        "preview_result": "empty",
+        "excludedCount_on_edit_page": 3,
+        "ui_copy": "还没有可写入的字段（提示已填写但未纳入 3 项）",
+        "persisted_excluded_info": "排除项的键、值和计数均不得写入任何文件"
+      }
+    }
+  ],
+  "target_path_cases": [
+    {
+      "id": "PA05-PATH-01",
+      "folderPath": "",
+      "basename": "我的介绍",
+      "expected_valid": true,
+      "expected_resolved_path": "我的介绍.md",
+      "note": "根目录必须以空串传入并调用 vault.getRoot()，结果路径不含前导斜杠"
+    },
+    {
+      "id": "PA05-PATH-02",
+      "folderPath": "资料",
+      "basename": "我的介绍",
+      "expected_valid": true,
+      "expected_resolved_path": "资料/我的介绍.md"
+    },
+    {
+      "id": "PA05-PATH-03",
+      "folderPath": "/",
+      "basename": "我的介绍",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "禁止使用 '/' 替代根目录"
+    },
+    {
+      "id": "PA05-PATH-04",
+      "folderPath": ".obsidian",
+      "basename": "我的介绍",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "禁止写入隐藏目录及 vault.configDir 子树"
+    },
+    {
+      "id": "PA05-PATH-05",
+      "folderPath": ".obsidian/plugins/sample",
+      "basename": "我的介绍",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "禁止写入 vault.configDir 深层子树"
+    },
+    {
+      "id": "PA05-PATH-06",
+      "folderPath": "资料/.secret-sub",
+      "basename": "我的介绍",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "路径包含隐藏段"
+    },
+    {
+      "id": "PA05-PATH-07",
+      "folderPath": "/tmp/outside",
+      "basename": "我的介绍",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "绝对路径（POSIX）"
+    },
+    {
+      "id": "PA05-PATH-08",
+      "folderPath": "资料//子目录",
+      "basename": "我的介绍",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "包含空路径段"
+    },
+    {
+      "id": "PA05-PATH-09",
+      "folderPath": "资料/../其他目录",
+      "basename": "我的介绍",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "包含上级跳转段 '..'"
+    },
+    {
+      "id": "PA05-PATH-10",
+      "folderPath": "资料\\子目录",
+      "basename": "我的介绍",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "包含反斜杠"
+    },
+    {
+      "id": "PA05-PATH-11",
+      "folderPath": "资料",
+      "basename": "../甲",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "文件名包含路径跳转与斜杠"
+    },
+    {
+      "id": "PA05-PATH-12",
+      "folderPath": "custom-config-dir",
+      "vault_config_dir_override": "custom-config-dir",
+      "basename": "我的介绍",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "非点号开头的自定义 vault.configDir 同样属于受保护目录"
+    }
+  ],
+  "raw_filename_cases": [
+    {
+      "id": "PA05-NAME-01",
+      "basename": "个人 Profile",
+      "code_point_length": 10,
+      "expected_valid": true,
+      "reason": "默认合法名（Han + 中间普通空格 U+0020 + ASCII 字母）"
+    },
+    {
+      "id": "PA05-NAME-02",
+      "basename": "甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲",
+      "code_point_length": 48,
+      "expected_valid": true,
+      "reason": "恰好 48 个 Unicode 码点上限"
+    },
+    {
+      "id": "PA05-NAME-03",
+      "basename": "甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲",
+      "code_point_length": 49,
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "49 个 Unicode 码点超出上限 48"
+    },
+    {
+      "id": "PA05-NAME-04",
+      "basename": "𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀𠀀",
+      "code_point_length": 48,
+      "utf16_code_units": 96,
+      "expected_valid": true,
+      "reason": "48 个非 BMP 扩展汉字 U+20000（Script=Han），验证按 Unicode 码点而非 JS UTF-16 .length 计数"
+    },
+    {
+      "id": "PA05-NAME-05",
+      "basename": "Profile_2026-v1",
+      "code_point_length": 15,
+      "expected_valid": true,
+      "reason": "ASCII 字母数字 + 下划线 + 连字符"
+    },
+    {
+      "id": "PA05-NAME-06",
+      "basename": "",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "空字符串（0 码点）"
+    },
+    {
+      "id": "PA05-NAME-07",
+      "basename": " 我的介绍",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "前导普通空格（不得自动 trim）"
+    },
+    {
+      "id": "PA05-NAME-08",
+      "basename": "我的介绍 ",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "尾随普通空格（不得自动 trim）"
+    },
+    {
+      "id": "PA05-NAME-09",
+      "basename": "我的\u00A0介绍",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "包含 NBSP (U+00A0)"
+    },
+    {
+      "id": "PA05-NAME-10",
+      "basename": "我的\u202F介绍",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "包含窄不换行空格 (U+202F)"
+    },
+    {
+      "id": "PA05-NAME-11",
+      "basename": "我的\u3000介绍",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "包含全角空格 (U+3000)"
+    },
+    {
+      "id": "PA05-NAME-12",
+      "basename": "我的\\介绍",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "包含反斜杠（即使宿主可能转换也必须先拒绝）"
+    },
+    {
+      "id": "PA05-NAME-13",
+      "basename": "我的/介绍",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "包含正斜杠"
+    },
+    {
+      "id": "PA05-NAME-14",
+      "basename": "我的介绍.md",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "包含点号 '.'（不在允许字符集，且输入框不含扩展名）"
+    },
+    {
+      "id": "PA05-NAME-15",
+      "basename": "CON",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "Windows 保留设备名 CON"
+    },
+    {
+      "id": "PA05-NAME-16",
+      "basename": "con",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "忽略 ASCII 大小写的保留设备名 con"
+    },
+    {
+      "id": "PA05-NAME-17",
+      "basename": "PrN",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "忽略 ASCII 大小写的保留设备名 PRN"
+    },
+    {
+      "id": "PA05-NAME-18",
+      "reserved_names_full_set": [
+        "CON", "PRN", "AUX", "NUL",
+        "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+      ],
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "reason": "全部 22 个保留设备名（及其混合大小写变体）均须拒绝且零创建"
+    },
+    {
+      "id": "PA05-NAME-19",
+      "basename": "CON1",
+      "expected_valid": true,
+      "reason": "非保留名对照（仅 CON 被禁用，CON1 合法）"
+    },
+    {
+      "id": "PA05-NAME-20",
+      "basename": "COM0",
+      "expected_valid": true,
+      "reason": "非保留名对照（规范明确仅 COM1-9、LPT1-9 被禁用）"
+    },
+    {
+      "id": "PA05-NAME-21",
+      "title": "normalizePath 差异拦截",
+      "description": "使用 Vault/宿主替身令 normalizePath(candidatePath) 返回与原 candidatePath 不同的字符串",
+      "expected_valid": false,
+      "expected_issue": "invalid",
+      "expected_create_calls": 0
+    }
+  ]
+}

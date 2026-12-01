@@ -1,0 +1,188 @@
+{
+  "acceptance_id": "PA-04",
+  "requirement_id": "P-04",
+  "control_field": {
+    "key": "work.role",
+    "value": "我在纸舟工作室设计展板。",
+    "include": true
+  },
+  "health_test_field": {
+    "key": "health.accommodations",
+    "initial_value": "我希望会场有安静的休息区。",
+    "edited_value": "我希望会场有安静且光线柔和的休息区。"
+  },
+  "unconsented_sibling_health_field": {
+    "key": "health.limits",
+    "value": "未授权健康限制示例-绝不能泄露到预览或文件。"
+  },
+  "state_machine_cases": [
+    {
+      "id": "PA04-CASE-01",
+      "title": "情形 1：未选择健康维度（仅工作职责对照）",
+      "draft": {
+        "revision": 2,
+        "dimensions": ["work"],
+        "fields": {
+          "work.role": { "selected": true, "value": "我在纸舟工作室设计展板。", "include": true, "valueRevision": 1 }
+        }
+      },
+      "expected_counts": { "count": 1, "healthCount": 0, "excludedCount": 0 },
+      "expected_health_keys_in_output": [],
+      "expected_summary_key": "work.role"
+    },
+    {
+      "id": "PA04-CASE-02",
+      "title": "情形 2：选填健康字段并勾选写入，但未勾选本次逐项同意",
+      "draft": {
+        "revision": 5,
+        "dimensions": ["health", "work"],
+        "fields": {
+          "health.accommodations": {
+            "selected": true,
+            "value": "我希望会场有安静的休息区。",
+            "include": true,
+            "valueRevision": 4
+          },
+          "work.role": {
+            "selected": true,
+            "value": "我在纸舟工作室设计展板。",
+            "include": true,
+            "valueRevision": 1
+          }
+        }
+      },
+      "expected_counts": { "count": 1, "healthCount": 0, "excludedCount": 1 },
+      "expected_health_keys_in_output": [],
+      "expected_absent_substrings": ["health.accommodations", "我希望会场有安静的休息区。"]
+    },
+    {
+      "id": "PA04-CASE-03",
+      "title": "情形 3：同意一个健康值（同一健康维度下另一项未同意不泄露）",
+      "draft": {
+        "revision": 8,
+        "dimensions": ["health", "work"],
+        "fields": {
+          "health.accommodations": {
+            "selected": true,
+            "value": "我希望会场有安静的休息区。",
+            "include": true,
+            "valueRevision": 4,
+            "healthConsentRevision": 4
+          },
+          "health.limits": {
+            "selected": true,
+            "value": "未授权健康限制示例-绝不能泄露到预览或文件。",
+            "include": true,
+            "valueRevision": 7
+          },
+          "work.role": {
+            "selected": true,
+            "value": "我在纸舟工作室设计展板。",
+            "include": true,
+            "valueRevision": 1
+          }
+        }
+      },
+      "expected_counts": { "count": 2, "healthCount": 1, "excludedCount": 1 },
+      "expected_health_keys_in_output": ["health.accommodations"],
+      "expected_summary_key": "work.role",
+      "expected_absent_substrings": ["health.limits", "未授权健康限制示例"],
+      "expected_markdown_file": "tests/fixtures/expected/pa04-health-consented.md"
+    },
+    {
+      "id": "PA04-CASE-03B",
+      "title": "情形 3 补充：仅同意一个健康值且无其他非健康字段时，省略摘要节，绝不将健康值放入摘要",
+      "draft": {
+        "revision": 5,
+        "dimensions": ["health"],
+        "fields": {
+          "health.accommodations": {
+            "selected": true,
+            "value": "我希望会场有安静的休息区。",
+            "include": true,
+            "valueRevision": 4,
+            "healthConsentRevision": 4
+          }
+        }
+      },
+      "expected_counts": { "count": 1, "healthCount": 1, "excludedCount": 0 },
+      "expected_summary_present": false,
+      "expected_markdown_file": "tests/fixtures/expected/pa04-health-only-no-summary.md"
+    },
+    {
+      "id": "PA04-CASE-04",
+      "title": "情形 4：已同意后修改健康字段值（及改回原值）必须自动撤销同意",
+      "mutations": [
+        {
+          "action": "编辑 health.accommodations 为新文本",
+          "resulting_field": {
+            "selected": true,
+            "value": "我希望会场有安静且光线柔和的休息区。",
+            "include": true,
+            "valueRevision": 9,
+            "healthConsentRevision": null
+          },
+          "expected_counts": { "count": 1, "healthCount": 0, "excludedCount": 1 }
+        },
+        {
+          "action": "再改回原文本「我希望会场有安静的休息区。」",
+          "resulting_field": {
+            "selected": true,
+            "value": "我希望会场有安静的休息区。",
+            "include": true,
+            "valueRevision": 10,
+            "healthConsentRevision": null
+          },
+          "expected_counts": { "count": 1, "healthCount": 0, "excludedCount": 1 },
+          "note": "即使改回原文本，valueRevision 递增且旧同意已失效，必须重新显式勾选同意"
+        }
+      ]
+    },
+    {
+      "id": "PA04-CASE-05",
+      "title": "情形 5：撤回同意或关闭写入后同意清除",
+      "sub_cases": [
+        {
+          "action": "取消勾选本次同意复选框",
+          "expected_healthConsentRevision": null,
+          "expected_counts": { "count": 1, "healthCount": 0, "excludedCount": 1 }
+        },
+        {
+          "action": "先重新同意，再取消勾选「写入」复选框，然后再重新勾选「写入」",
+          "expected_healthConsentRevision": null,
+          "expected_counts": { "count": 1, "healthCount": 0, "excludedCount": 1 },
+          "note": "关闭写入必须清除 healthConsentRevision，重新勾选写入时不得自动恢复同意"
+        }
+      ]
+    },
+    {
+      "id": "PA04-CASE-06",
+      "title": "情形 6：取消选择健康维度后重选",
+      "steps": [
+        "在已填写并同意 health.accommodations 状态下取消选择「健康状况」维度",
+        "重新选择「健康状况」维度"
+      ],
+      "expected_after_reselect": {
+        "health.accommodations.selected": false,
+        "health.accommodations.value": "",
+        "health.accommodations.include": false,
+        "health.accommodations.healthConsentRevision": null
+      }
+    }
+  ],
+  "saved_file_and_copy_independence_case": {
+    "id": "PA04-CASE-07-SAVED-COPY",
+    "title": "已保存健康文件、另存重填与外部副本独立性",
+    "steps": [
+      "1. 同意并保存含 work.role + health.accommodations 的第一份文件「资料/个人 Profile.md」（字节匹配 tests/fixtures/expected/pa04-health-consented.md）",
+      "2. 核对三处独立副本提示文案：健康授权区、预览另存确认区、保存成功结果页",
+      "3. 将「资料/个人 Profile.md」复制到测试 Vault 外的隔离外部阅读夹具目录（例如临时目录 external-reader-sandbox/个人 Profile-副本.md）并记录 SHA-256",
+      "4. 通过命令面板重新打开「生成个人 Profile」，核对草稿为空、六维均未选",
+      "5. 仅选择并填写 work.role =「我在纸舟工作室负责展板排版。」并勾选写入",
+      "6. 使用默认名「个人 Profile」在「资料」目录预览 → 预期 blocked: occupied，提示「此位置已有同名项，请换名后重新预览」",
+      "7. 手动换名为「工作介绍」，重新预览并确认保存「资料/工作介绍.md」（字节匹配 tests/fixtures/expected/pa04-second-file-no-health.md）",
+      "8. 核对旧文件「资料/个人 Profile.md」字节与 SHA-256 保持不变，新文件「资料/工作介绍.md」无任何健康键或健康文本",
+      "9. 在 Obsidian 中手动编辑或删除旧文件「资料/个人 Profile.md」，核对外部隔离阅读夹具中的副本字节与 SHA-256 仍然完好存在"
+    ]
+  }
+}
