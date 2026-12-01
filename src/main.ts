@@ -1,17 +1,38 @@
 // 插件入口（唯一所有者：Integration）。
-// 骨架阶段：不注册命令、不创建界面、不读写插件设置，因此生产入口不呈现任何尚未实现的行为。
-// 最终整合时由 Integration 接入：命令「生成个人 Profile」→ Frontend 窗口 → Core 会话与写入。
-// 生命周期约定见 docs/SCAFFOLD.md。
+// 唯一接线点：创建运行时（Core + Template 渲染 + 宿主 Vault 端口）与原生 Modal 启动器，
+// 注册唯一命令「生成个人 Profile」，卸载时先关闭窗口再销毁运行时。
 import { Plugin } from 'obsidian';
+import { createProfileRuntime, type ProfileRuntime } from './integration/runtime';
+import { createObsidianVaultPort } from './vault/obsidian-port';
+import { ProfileModalLauncher } from './ui';
+
+export const PROFILE_COMMAND_ID = 'generate-personal-profile';
+export const PROFILE_COMMAND_NAME = '生成个人 Profile';
 
 export default class PersonalProfileGeneratorPlugin extends Plugin {
+	private runtime: ProfileRuntime | null = null;
+	private launcher: ProfileModalLauncher | null = null;
+
 	async onload(): Promise<void> {
-		// 骨架阶段无功能。后续接入的命令、事件与视图须经 this.addCommand / this.register* 注册，
-		// 以便 onunload 统一释放。
+		const runtime = createProfileRuntime(createObsidianVaultPort(this.app.vault));
+		const launcher = new ProfileModalLauncher(this.app, runtime.ops);
+		this.runtime = runtime;
+		this.launcher = launcher;
+
+		this.addCommand({
+			id: PROFILE_COMMAND_ID,
+			name: PROFILE_COMMAND_NAME,
+			callback: () => {
+				launcher.open();
+			},
+		});
 	}
 
 	onunload(): void {
-		// 骨架阶段无需释放的资源。后续会话、监听器与未结算的写入状态在此清理，
-		// 但已发出的 create 调用不可撤回（见 docs/SPEC.md P-07）。
+		// 顺序：先关闭窗口并清空草稿（会通知 Core 取消未开始的会话），再销毁运行时。
+		this.launcher?.dispose();
+		this.launcher = null;
+		this.runtime?.dispose();
+		this.runtime = null;
 	}
 }
