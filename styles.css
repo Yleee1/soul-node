@@ -1,0 +1,340 @@
+/* 个人 Profile 生成器 · 原生 Modal 样式（严格限定在 .profile-generator-modal 作用域内） */
+
+.profile-generator-modal {
+	width: min(740px, 92vw);
+	max-width: 760px;
+}
+
+.profile-generator-content {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.profile-generator-modal .pg-step {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.profile-generator-modal .pg-heading {
+	margin: 0;
+	font-size: 1.08em;
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.profile-generator-modal .pg-hint {
+	margin: 0;
+	font-size: 0.9em;
+	color: var(--text-muted);
+}
+
+/* 步骤 1：六维复选网格 */
+.profile-generator-modal .pg-dimension-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 10px;
+}
+
+@media (max-width: 560px) {
+	.profile-generator-modal .pg-dimension-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.profile-generator-modal .pg-dimension-option {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background: var(--background-secondary);
+	cursor: pointer;
+	user-select: none;
+}
+
+.profile-generator-modal .pg-dimension-option:hover {
+	border-color: var(--interactive-accent);
+}
+
+/* 步骤 2：填写字段 */
+.profile-generator-modal .pg-counts-bar {
+	padding: 8px 12px;
+	border-radius: 6px;
+	background: var(--background-secondary);
+	color: var(--text-muted);
+	font-size: 0.9em;
+}
+
+.profile-generator-modal .pg-dimension-section {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	background: var(--background-primary);
+}
+
+.profile-generator-modal .pg-section-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.profile-generator-modal .pg-section-title {
+	margin: 0;
+	font-size: 1em;
+	font-weight: 600;
+}
+
+.profile-generator-modal .pg-skip-wrap {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.profile-generator-modal .pg-skip-note {
+	font-size: 0.85em;
+	color: var(--text-muted);
+}
+
+.profile-generator-modal .pg-field-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.profile-generator-modal .pg-field-card {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 8px 10px;
+	border-radius: 6px;
+	border: 1px solid transparent;
+	background: var(--background-secondary);
+}
+
+.profile-generator-modal .pg-field-card.is-selected {
+	border-color: var(--background-modifier-border);
+	background: var(--background-primary-alt, var(--background-secondary));
+}
+
+.profile-generator-modal .pg-field-select-label,
+.profile-generator-modal .pg-include-label,
+.profile-generator-modal .pg-health-consent-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	cursor: pointer;
+}
+
+.profile-generator-modal .pg-field-input-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.profile-generator-modal .pg-textarea {
+	flex: 1 1 auto;
+	width: 100%;
+	min-height: 54px;
+	resize: vertical;
+	padding: 6px 8px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-family: inherit;
+	font-size: 0.95em;
+	line-height: 1.45;
+}
+
+.profile-generator-modal .pg-include-label {
+	flex: 0 0 auto;
+	padding-top: 6px;
+	white-space: nowrap;
+}
+
+/* 健康字段逐项授权区块 */
+.profile-generator-modal .pg-health-consent-box {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px;
+	border-radius: 6px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+}
+
+.profile-generator-modal .pg-health-consent-prefix {
+	font-weight: 600;
+}
+
+.profile-generator-modal .pg-health-consent-status {
+	font-size: 0.88em;
+	color: var(--text-muted);
+}
+
+.profile-generator-modal .pg-health-notice {
+	margin: 0;
+	font-size: 0.86em;
+	color: var(--text-muted);
+	line-height: 1.45;
+}
+
+/* 步骤 3：保存目标与只读预览 */
+.profile-generator-modal .pg-target-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 10px;
+}
+
+.profile-generator-modal .pg-target-group {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	flex: 1 1 200px;
+}
+
+.profile-generator-modal .pg-target-label {
+	font-size: 0.88em;
+	color: var(--text-muted);
+}
+
+.profile-generator-modal .pg-select,
+.profile-generator-modal .pg-input {
+	width: 100%;
+	padding: 6px 8px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+}
+
+.profile-generator-modal .pg-filename-wrap {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.profile-generator-modal .pg-ext-suffix {
+	flex: 0 0 auto;
+	font-family: var(--font-monospace);
+	color: var(--text-muted);
+}
+
+.profile-generator-modal .pg-preview-body {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.profile-generator-modal .pg-preview-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 8px 10px;
+	border-radius: 6px;
+	background: var(--background-secondary);
+}
+
+.profile-generator-modal .pg-preview-path {
+	font-weight: 600;
+	word-break: break-all;
+}
+
+.profile-generator-modal .pg-preview-counts {
+	font-size: 0.9em;
+	color: var(--text-muted);
+}
+
+.profile-generator-modal .pg-source-label {
+	font-size: 0.88em;
+	color: var(--text-muted);
+}
+
+.profile-generator-modal .pg-preview-source {
+	width: 100%;
+	min-height: 220px;
+	max-height: 360px;
+	resize: vertical;
+	padding: 10px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background: var(--background-secondary);
+	color: var(--text-normal);
+	font-family: var(--font-monospace);
+	font-size: 0.88em;
+	line-height: 1.5;
+	white-space: pre;
+	overflow: auto;
+}
+
+/* 提示与反馈卡片 */
+.profile-generator-modal .pg-callout {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px 12px;
+	border-radius: 6px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+}
+
+.profile-generator-modal .pg-callout-title {
+	color: var(--text-normal);
+}
+
+.profile-generator-modal .pg-callout-path {
+	margin: 0;
+	font-family: var(--font-monospace);
+	word-break: break-all;
+}
+
+.profile-generator-modal .pg-callout-text {
+	margin: 0;
+	color: var(--text-muted);
+	line-height: 1.45;
+}
+
+.profile-generator-modal .pg-callout-error {
+	border-color: var(--text-error);
+}
+
+.profile-generator-modal .pg-callout-error .pg-callout-title {
+	color: var(--text-error);
+}
+
+.profile-generator-modal .pg-callout-warning {
+	border-color: var(--text-warning, var(--text-accent));
+}
+
+.profile-generator-modal .pg-callout-success {
+	border-color: var(--text-success, var(--interactive-accent));
+}
+
+/* 底部操作栏 */
+.profile-generator-modal .pg-footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 8px;
+	padding-top: 6px;
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.profile-generator-modal .pg-btn {
+	cursor: pointer;
+}
+
+.profile-generator-modal .pg-btn:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
