@@ -86,11 +86,13 @@
 
 ## 8. 清单与最低宿主版本（暂定）
 
-`manifest.json`：`id` 为 `personal-profile-generator`，`isDesktopOnly` 为 `true`，`minAppVersion` 为 `0.11.11`。
+`manifest.json`：`id` 为 `personal-profile-generator`，`isDesktopOnly` 为 `true`，`minAppVersion` 为 `0.13.31`（T-017 由 0.11.11 上调）。
 
-依据：官方 SDK 类型中，`Vault.create`、`Vault.getRoot`、`TFolder` 与 `Plugin` 均为 `@since 0.9.7`。路径查询使用的 `Vault.getAbstractFileByPath` 为 `@since 0.11.11`，故取该值作为 API 下限。这只是类型声明上的依据，并非实测结果。
+依据一（API 类型）：官方 SDK 类型中，`Vault.create`、`Vault.getRoot`、`TFolder` 与 `Plugin` 均为 `@since 0.9.7`；路径查询 `Vault.getAbstractFileByPath` 为 `@since 0.11.11`。这只说明 API 声明的下限，不说明运行环境。
 
-**待验证**：必须在独立测试 Vault 中于候选最低版本加载，确认后才能定稿。`author` 字段暂留空，待用户提供后填写。
+依据二（运行环境，T-017）：`Core` 使用 `crypto.randomUUID()` 生成会话令牌（`src/core/session.ts`）。官方更新日志显示 0.12.3 的 Electron 为 12.0.6，0.13.31 为「Major engine upgrade from Electron 16 to 17」。因此将下限上调至 0.13.31，其 Electron 版本高于 Chromium 支持 `randomUUID` 所需的版本。Electron 12 的 Chromium 版本早于该 API，此判断依据 Chromium 版本知识，本次会话未从页面直接核实。低于 0.13.31 的版本未评估，不对其作兼容承诺。令牌实现未改动。
+
+**待验证**：0.13.31 尚未实际加载；本机已安装的 Obsidian 为 1.15.1（Electron 43.8.9，Chromium 150），仅可作为桌面验收的目标版本，不能证明下限。`author` 字段暂留空，待用户提供后填写。
 
 ## 9. 未执行项与风险
 
