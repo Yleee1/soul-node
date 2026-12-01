@@ -1,0 +1,173 @@
+{
+  "acceptance_id": "PA-02",
+  "requirement_id": "P-02",
+  "catalog_order": [
+    { "dimension": "basic", "key": "basic.name", "label": "称呼", "health": false },
+    { "dimension": "basic", "key": "basic.intro", "label": "身份背景", "health": false },
+    { "dimension": "basic", "key": "basic.languages", "label": "常用语言", "health": false },
+    { "dimension": "health", "key": "health.description", "label": "身体状况自述", "health": true },
+    { "dimension": "health", "key": "health.accommodations", "label": "日常便利需求", "health": true },
+    { "dimension": "health", "key": "health.limits", "label": "希望留意的限制", "health": true },
+    { "dimension": "study", "key": "study.stage", "label": "学习阶段", "health": false },
+    { "dimension": "study", "key": "study.topic", "label": "研究或学习主题", "health": false },
+    { "dimension": "study", "key": "study.goal", "label": "当前目标", "health": false },
+    { "dimension": "work", "key": "work.role", "label": "职业与职责", "health": false },
+    { "dimension": "work", "key": "work.field", "label": "工作领域", "health": false },
+    { "dimension": "work", "key": "work.project", "label": "当前项目", "health": false },
+    { "dimension": "interests", "key": "interests.activities", "label": "喜欢的活动", "health": false },
+    { "dimension": "interests", "key": "interests.topics", "label": "关注的话题", "health": false },
+    { "dimension": "interests", "key": "interests.explore", "label": "想尝试的事", "health": false },
+    { "dimension": "preferences", "key": "preferences.communication", "label": "沟通偏好", "health": false },
+    { "dimension": "preferences", "key": "preferences.routines", "label": "日常习惯", "health": false },
+    { "dimension": "preferences", "key": "preferences.avoid", "label": "希望避免的事", "health": false }
+  ],
+  "cases": [
+    {
+      "id": "PA02-CASE-01",
+      "title": "单选工作职责并保留「曾经」原话",
+      "draft": {
+        "revision": 3,
+        "dimensions": ["work"],
+        "fields": {
+          "work.role": {
+            "selected": true,
+            "value": "我曾经做展板",
+            "include": true,
+            "valueRevision": 2
+          }
+        }
+      },
+      "expected_entries": [
+        { "key": "work.role", "value": "我曾经做展板" }
+      ],
+      "expected_counts": { "count": 1, "healthCount": 0, "excludedCount": 0 },
+      "expected_markdown_file": "tests/fixtures/expected/pa02-work-role-only.md"
+    },
+    {
+      "id": "PA02-CASE-02",
+      "title": "加入日常习惯并混入未勾写入项、纯空格项与撤选项（正向点击顺序）",
+      "click_order": ["work.role", "preferences.routines", "work.field", "work.project", "study.stage"],
+      "draft": {
+        "revision": 12,
+        "dimensions": ["work", "preferences", "study"],
+        "fields": {
+          "work.role": {
+            "selected": true,
+            "value": "我曾经做展板",
+            "include": true,
+            "valueRevision": 2
+          },
+          "work.field": {
+            "selected": true,
+            "value": "展览与空间设计（未勾写入，不得输出）",
+            "include": false,
+            "valueRevision": 5
+          },
+          "work.project": {
+            "selected": true,
+            "value": "   \t \n  ",
+            "include": true,
+            "valueRevision": 7
+          },
+          "study.stage": {
+            "selected": false,
+            "value": "已撤选字段遗留值（核心必须过滤）",
+            "include": true,
+            "valueRevision": 8
+          },
+          "preferences.routines": {
+            "selected": true,
+            "value": "有空时我会在午饭后散步。",
+            "include": true,
+            "valueRevision": 11
+          }
+        }
+      },
+      "expected_entries": [
+        { "key": "work.role", "value": "我曾经做展板" },
+        { "key": "preferences.routines", "value": "有空时我会在午饭后散步。" }
+      ],
+      "expected_counts": { "count": 2, "healthCount": 0, "excludedCount": 1 },
+      "expected_absent_substrings": [
+        "work.field",
+        "展览与空间设计",
+        "work.project",
+        "study.stage",
+        "已撤选字段遗留值"
+      ],
+      "expected_markdown_file": "tests/fixtures/expected/pa02-work-role-and-routines.md"
+    },
+    {
+      "id": "PA02-CASE-03",
+      "title": "相反点击顺序生成结果字节级确定性对照",
+      "click_order": ["preferences.routines", "work.role"],
+      "draft": {
+        "revision": 6,
+        "dimensions": ["preferences", "work"],
+        "fields": {
+          "preferences.routines": {
+            "selected": true,
+            "value": "有空时我会在午饭后散步。",
+            "include": true,
+            "valueRevision": 2
+          },
+          "work.role": {
+            "selected": true,
+            "value": "我曾经做展板",
+            "include": true,
+            "valueRevision": 5
+          }
+        }
+      },
+      "expected_entries": [
+        { "key": "work.role", "value": "我曾经做展板" },
+        { "key": "preferences.routines", "value": "有空时我会在午饭后散步。" }
+      ],
+      "expected_counts": { "count": 2, "healthCount": 0, "excludedCount": 0 },
+      "expected_markdown_file": "tests/fixtures/expected/pa02-work-role-and-routines.md",
+      "assertion": "与 PA02-CASE-02 生成的 UTF-8 字节必须逐字节相等"
+    },
+    {
+      "id": "PA02-CASE-04",
+      "title": "未知键与未选维度隔离拦截",
+      "draft": {
+        "revision": 4,
+        "dimensions": ["work"],
+        "fields": {
+          "work.role": {
+            "selected": true,
+            "value": "我在纸舟工作室设计展板。",
+            "include": true,
+            "valueRevision": 1
+          },
+          "custom.secret": {
+            "selected": true,
+            "value": "未知自定义键，严禁进入输出",
+            "include": true,
+            "valueRevision": 2
+          },
+          "preferences.routines": {
+            "selected": true,
+            "value": "所属维度未选中的字段，严禁进入输出",
+            "include": true,
+            "valueRevision": 3
+          }
+        }
+      },
+      "expected_entries": [
+        { "key": "work.role", "value": "我在纸舟工作室设计展板。" }
+      ],
+      "expected_counts": { "count": 1, "healthCount": 0, "excludedCount": 0 },
+      "expected_absent_substrings": ["custom.secret", "未知自定义键", "preferences.routines", "所属维度未选中"]
+    },
+    {
+      "id": "PA02-CASE-05",
+      "title": "核心与渲染器重复键防线",
+      "render_input_entries": [
+        { "key": "work.role", "value": "第一条职责" },
+        { "key": "work.role", "value": "重复键职责" }
+      ],
+      "expected_behavior": "Core/render 必须拒绝重复键（抛出契约错误或防御性中断，不得静默输出两条重复键或覆盖生成不合法文件）"
+    }
+  ]
+}

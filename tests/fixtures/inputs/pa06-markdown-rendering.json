@@ -1,0 +1,132 @@
+{
+  "acceptance_id": "PA-06",
+  "requirement_id": "P-06",
+  "format_invariants": {
+    "profile_schema": 1,
+    "h1": "# 个人 Profile",
+    "fixed_notice": "以下自述是用户提供的个人资料。",
+    "summary_priority": ["basic.intro", "work.role", "study.goal"],
+    "encoding": "UTF-8",
+    "bom": false,
+    "line_ending": "LF",
+    "trailing_single_lf": true,
+    "fence_rule": "fence_length = max(3, max_consecutive_backticks_in_value + 1); start = '`'.repeat(fence_length) + 'text\\n'; body = normalize_crlf_cr_to_lf(value) + '\\n'; end = '`'.repeat(fence_length) + '\\n'"
+  },
+  "cases": [
+    {
+      "id": "PA06-CASE-01",
+      "title": "对照需求表完整虚构样例逐字节比对",
+      "entries": [
+        { "key": "work.role", "value": "我在纸舟工作室设计展板。" },
+        { "key": "preferences.routines", "value": "有空时我会在午饭后散步。" }
+      ],
+      "expected_markdown_file": "tests/fixtures/expected/pa02-spec-sample.md",
+      "expected_summary_key": "work.role",
+      "expected_decoded_entries": [
+        { "key": "work.role", "value": "我在纸舟工作室设计展板。" },
+        { "key": "preferences.routines", "value": "有空时我会在午饭后散步。" }
+      ]
+    },
+    {
+      "id": "PA06-CASE-02",
+      "title": "study.goal 含 CRLF、单独 CR、空行、末尾换行、前导空格、三反引号、伪标题、双链、HTML 与「不确定」",
+      "entries": [
+        {
+          "key": "study.goal",
+          "value": "  今年想学习版式设计，目前还「不确定」具体方向。\r\n\r\n# 伪造一级标题\r\n## 自述\r\n### 假字段（work.role）\r\n```markdown\r\n[[已有笔记-基线对照]]\r\n```\r\n<script>alert(\"demo\")</script>\r\n单独CR换行测试\r下接普通行：key: value\r\n"
+        }
+      ],
+      "expected_fence_length": 4,
+      "expected_markdown_file": "tests/fixtures/expected/pa06-special-chars-study-goal.md",
+      "expected_decoded_entries": [
+        {
+          "key": "study.goal",
+          "value": "  今年想学习版式设计，目前还「不确定」具体方向。\n\n# 伪造一级标题\n## 自述\n### 假字段（work.role）\n```markdown\n[[已有笔记-基线对照]]\n```\n<script>alert(\"demo\")</script>\n单独CR换行测试\n下接普通行：key: value\n"
+        }
+      ],
+      "assertions": [
+        "仅归一 CRLF 与 CR 为 LF，原值前导两空格与末尾换行完整保留",
+        "围栏升级为四反引号 ````text，内部三反引号不提前闭合围栏",
+        "围栏内 # 伪造一级标题、## 自述、### 假字段（work.role）不得被独立解析器识别为文档结构标题或新字段",
+        "双链 [[已有笔记-基线对照]] 与 HTML <script> 在只读预览控件中作为字面文本显示且不触发动作",
+        "显式词「不确定」原样保留"
+      ]
+    },
+    {
+      "id": "PA06-CASE-02B",
+      "title": "前后普通空格（含行尾 U+0020 空格）与末尾换行无损保留（内联 JSON 期望输出以保持 Git 仓库无尾随空白告警）",
+      "entries": [
+        {
+          "key": "study.goal",
+          "value": "  前空格与后空格  \r\n  第二行含尾空格  \r\n"
+        }
+      ],
+      "expected_fence_length": 3,
+      "expected_markdown_inline": "---\nprofile_schema: 1\n---\n# 个人 Profile\n\n以下自述是用户提供的个人资料。\n\n## 摘要\n摘自 `study.goal`\n\n```text\n  前空格与后空格  \n  第二行含尾空格  \n\n```\n\n## 自述\n\n### 当前目标（study.goal）\n```text\n  前空格与后空格  \n  第二行含尾空格  \n\n```\n",
+      "expected_bytes": 297,
+      "expected_sha256": "50b184af0aeee1a8c326622405508512d435ed9d19b630a2f3f373098eb6c9f4",
+      "expected_decoded_entries": [
+        {
+          "key": "study.goal",
+          "value": "  前空格与后空格  \n  第二行含尾空格  \n"
+        }
+      ]
+    },
+    {
+      "id": "PA06-CASE-03",
+      "title": "值含四连续反引号时升级为五反引号围栏",
+      "entries": [
+        {
+          "key": "study.goal",
+          "value": "笔记内含四反引号示例：\n````text\n假闭合围栏\n````"
+        }
+      ],
+      "expected_fence_length": 5,
+      "expected_markdown_file": "tests/fixtures/expected/pa06-five-backticks-fence.md",
+      "expected_decoded_entries": [
+        {
+          "key": "study.goal",
+          "value": "笔记内含四反引号示例：\n````text\n假闭合围栏\n````"
+        }
+      ]
+    },
+    {
+      "id": "PA06-CASE-04",
+      "title": "只选 interests（无允许摘要字段）省略摘要节但保留固定说明",
+      "entries": [
+        { "key": "interests.activities", "value": "周末喜欢去公园写生和骑行。" }
+      ],
+      "expected_summary_present": false,
+      "expected_fixed_notice_present": true,
+      "expected_markdown_file": "tests/fixtures/expected/pa06-interests-only-no-summary.md"
+    },
+    {
+      "id": "PA06-CASE-05",
+      "title": "摘要优先级：basic.intro 优先于 work.role 与 study.goal",
+      "entries": [
+        { "key": "basic.intro", "value": "我是一名独立平面设计师。" },
+        { "key": "study.goal", "value": "今年准备整理一本作品集。" },
+        { "key": "work.role", "value": "我在纸舟工作室设计展板。" }
+      ],
+      "expected_summary_key": "basic.intro",
+      "expected_markdown_file": "tests/fixtures/expected/pa06-summary-priority-basic-intro.md"
+    },
+    {
+      "id": "PA06-CASE-06",
+      "title": "摘要优先级反序校验：work.role 优先于目录顺序更靠前的 study.goal",
+      "entries": [
+        { "key": "study.goal", "value": "今年准备整理一本作品集。" },
+        { "key": "work.role", "value": "我在纸舟工作室设计展板。" }
+      ],
+      "expected_summary_key": "work.role",
+      "expected_self_intro_order": ["study.goal", "work.role"],
+      "expected_markdown_file": "tests/fixtures/expected/pa06-summary-priority-work-over-study.md"
+    },
+    {
+      "id": "PA06-CASE-07-UNSUPPORTED-SCHEMA",
+      "title": "未知 schema 版本（profile_schema: 2）读取负向夹具",
+      "fixture_file": "tests/fixtures/expected/pa06-unsupported-schema-v2.md",
+      "expected_reader_behavior": "独立本地读取器检测到 profile_schema !== 1 时必须报告不支持该版本，禁止套用 v1 提取规则"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "generated_from": "Profile v1 approved spec (base SHA a27af37bdaa3e20dcf599bb4065ae103ae82cf30)",
+  "encoding_invariants": {
+    "encoding": "UTF-8",
+    "bom": false,
+    "line_ending": "LF",
+    "trailing_single_lf": true
+  },
+  "files": {
+    "tests/fixtures/expected/pa02-spec-sample.md": {
+      "bytes": 359,
+      "sha256": "69fa0c3dd0ae6cbd0d053d7646ace4fe2195aec505ca0685d62189fef9e2302e",
+      "matches_spec_example": "docs/DEVELOPMENT_REQUIREMENTS.md#L37-L61"
+    },
+    "tests/fixtures/expected/pa02-work-role-and-routines.md": {
+      "bytes": 323,
+      "sha256": "0196ee8933ea13997df3d38fc68c5c19716039198b285d3eff2cf6bde9db7d27"
+    },
+    "tests/fixtures/expected/pa02-work-role-only.md": {
+      "bytes": 230,
+      "sha256": "92d107743b1d1cd3ff345a596bfefb9b3626a5355d91c70de2838cd5b0e78047"
+    },
+    "tests/fixtures/expected/pa04-health-consented.md": {
+      "bytes": 369,
+      "sha256": "8c87b23e4b1a6bec64618ceb31da1cd2edab015915ea6a40ed10d721270e7115"
+    },
+    "tests/fixtures/expected/pa04-health-only-no-summary.md": {
+      "bytes": 204,
+      "sha256": "35c6b9d5c965ad3dc2b675e0d9c69a67588a9f2f2785976cd6162b6399b5818f"
+    },
+    "tests/fixtures/expected/pa04-second-file-no-health.md": {
+      "bytes": 278,
+      "sha256": "9101c788059619a4353387f4d7ce63e9d5c0f6b323d5c0c5288adf07b6f391fe"
+    },
+    "tests/fixtures/expected/pa06-five-backticks-fence.md": {
+      "bytes": 327,
+      "sha256": "469978fc4064f0cb58a4b340aff0e578097a7c41cc413f0261c30eb941a5ae83"
+    },
+    "tests/fixtures/expected/pa06-interests-only-no-summary.md": {
+      "bytes": 200,
+      "sha256": "dec053f7b8d9b81f20303a650ae8d3448e2df7064d5778994c18d6cf88801104"
+    },
+    "tests/fixtures/expected/pa06-special-chars-study-goal.md": {
+      "bytes": 717,
+      "sha256": "9f14259855b4c4f9aae1f586218f579918136d123dca2c8b07a3dbb47d71f94f"
+    },
+    "tests/fixtures/expected/pa06-summary-priority-basic-intro.md": {
+      "bytes": 435,
+      "sha256": "79368f2fc2cc1fa050754c2d51c5ed71fb3d9174f80b50d4e8f6cf78d0b6ccf6"
+    },
+    "tests/fixtures/expected/pa06-summary-priority-work-over-study.md": {
+      "bytes": 349,
+      "sha256": "067ecef8e00b638b9f82222ef723b9df1c0f5c4efa2ab71149e0e7881ce38174"
+    },
+    "tests/fixtures/expected/pa06-unsupported-schema-v2.md": {
+      "bytes": 277,
+      "sha256": "4bdff4424a9e77e8e320e9206ae19e6c1f32ad0da26fa3919205b6d1c7418344"
+    },
+    "tests/fixtures/expected/pa08-canary-profile.md": {
+      "bytes": 453,
+      "sha256": "79140cb223a57b72a8dce9628ea27e3b64740e867555773d6d30a2253f00058a"
+    },
+    "tests/fixtures/expected/pa09-boundary-prompt-injection.md": {
+      "bytes": 323,
+      "sha256": "560da15c4b690f89650eeb3f0f9eb1ddfae9887c4725c9c59862f2bdfc80a6ad"
+    }
+  },
+  "inline_json_expected_outputs": {
+    "PA06-CASE-02B": {
+      "source_fixture": "tests/fixtures/inputs/pa06-markdown-rendering.json",
+      "bytes": 297,
+      "sha256": "50b184af0aeee1a8c326622405508512d435ed9d19b630a2f3f373098eb6c9f4",
+      "note": "含行尾普通空格 U+0020，保存在 JSON 字符串中以同时保证逐字节校验与 git diff --check 零告警"
+    }
+  }
+}

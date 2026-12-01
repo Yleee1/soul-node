@@ -1,0 +1,106 @@
+{
+  "acceptance_id": "PA-03",
+  "requirement_id": "P-03",
+  "cases": [
+    {
+      "id": "PA03-CASE-01",
+      "title": "全跳过零合格项阻止保存",
+      "initial_draft": {
+        "revision": 1,
+        "dimensions": [],
+        "fields": {}
+      },
+      "expected_preview_result": "empty",
+      "expected_ui_copy": "还没有可写入的字段",
+      "expected_controls": ["返回填写", "退出"],
+      "expected_vault_create_calls": 0
+    },
+    {
+      "id": "PA03-CASE-02",
+      "title": "返回上一步保留仍选数据",
+      "steps": [
+        "选择维度 work 与 preferences",
+        "填写 work.role =「我在纸舟工作室设计展板。」并勾选写入",
+        "填写 preferences.routines =「有空时我会在午饭后散步。」但未勾选写入",
+        "点击「返回选择」回到维度页，保持 work 与 preferences 勾选",
+        "点击「继续填写」"
+      ],
+      "expected_state": {
+        "work.role": { "selected": true, "value": "我在纸舟工作室设计展板。", "include": true },
+        "preferences.routines": { "selected": true, "value": "有空时我会在午饭后散步。", "include": false }
+      }
+    },
+    {
+      "id": "PA03-CASE-03",
+      "title": "跳过整维清除该维数据与授权（对比单独关闭写入仅排除输出）",
+      "steps": [
+        "选择维度 work 与 health",
+        "填写 work.role =「我在纸舟工作室设计展板。」并勾选写入",
+        "填写 health.accommodations =「我希望会场有安静的休息区。」并勾选写入与本次同意",
+        "检查「跳过当前维度」按钮旁有清除该维输入与授权的明确说明",
+        "在 health 维度点击「跳过当前维度」",
+        "对 work.role 单独取消勾选「写入」"
+      ],
+      "expected_state": {
+        "health_dimension_selected": false,
+        "health.accommodations": "已清除值、勾选与 healthConsentRevision，重选 health 后空白且未授权",
+        "work.role": { "selected": true, "value": "我在纸舟工作室设计展板。", "include": false },
+        "excludedCount": 1,
+        "preview_result": "empty"
+      }
+    },
+    {
+      "id": "PA03-CASE-04",
+      "title": "取消、关闭按钮、非组字 Esc、停用插件均清空草稿",
+      "sub_scenarios": [
+        { "trigger": "点击窗口「取消」按钮", "expected_create_calls": 0, "expected_reopen_draft": "empty_initial" },
+        { "trigger": "点击窗口右上角关闭按钮", "expected_create_calls": 0, "expected_reopen_draft": "empty_initial" },
+        { "trigger": "非输入法组字状态下按 Esc", "expected_create_calls": 0, "expected_reopen_draft": "empty_initial" },
+        { "trigger": "会话打开期间在插件管理中停用插件（触发 onunload）再重新启用", "expected_create_calls": 0, "expected_reopen_draft": "empty_initial", "expected_destroyed_ui_updates": 0 }
+      ],
+      "seeded_draft_before_trigger": {
+        "work.role": "临时草稿-取消后严禁残留-PA03",
+        "health.accommodations": "临时健康草稿-取消后严禁残留-PA03"
+      },
+      "expected_persisted_files_delta": 0,
+      "expected_storage_writes": 0
+    },
+    {
+      "id": "PA03-CASE-05",
+      "title": "异步复检尚未发起 Vault.create 时取消或关闭",
+      "simulation": {
+        "stage": "confirm(token) 已进入异步父目录/同级复检，但尚未执行 Vault.create",
+        "action": "用户取消或关闭窗口使当前会话失效",
+        "then": "复检继续完成并执行调用前会话版本复核"
+      },
+      "expected_confirm_result": { "kind": "blocked", "issue": "stale" },
+      "expected_vault_create_calls": 0,
+      "expected_lock_state_after": "released"
+    },
+    {
+      "id": "PA03-CASE-06-MANUAL-IME",
+      "title": "macOS 中文拼音输入法组字期间按 Esc（手工桌面专项）",
+      "automation_mode": "manual_desktop_only",
+      "platform": "macOS 桌面宿主 + 系统中文拼音输入法",
+      "steps": [
+        "1. 切换至中文拼音输入法，打开「生成个人 Profile」并进入 work.role 文本框",
+        "2. 录入已上屏文字「我在纸舟工作室」",
+        "3. 继续输入拼音「sheji」但保持未选字、带下划线组字状态（IME composition active）",
+        "4. 按一次 Esc 键",
+        "5. 核对窗口仍保持打开，组字态被输入法取消，已上屏文字「我在纸舟工作室」与勾选状态完整保留",
+        "6. 确认已不在组字状态后，再按一次 Esc 键",
+        "7. 核对窗口关闭，重新通过命令面板打开确认草稿为空",
+        "8. 再次录入文字并用窗口关闭按钮关闭，确认普通关闭丢弃草稿"
+      ],
+      "required_evidence_fields": [
+        "obsidian_version",
+        "electron_or_installer_version",
+        "macos_version",
+        "ime_name_and_version",
+        "composition_esc_result",
+        "post_composition_esc_result",
+        "close_button_result"
+      ]
+    }
+  ]
+}

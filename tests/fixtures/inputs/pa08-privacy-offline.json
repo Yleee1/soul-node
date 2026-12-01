@@ -1,0 +1,57 @@
+{
+  "acceptance_id": "PA-08",
+  "requirement_id": "P-08",
+  "canary_tokens": [
+    "QA-CANARY-PA08-9417",
+    "QA-CANARY-PA08-9417-COMM",
+    "QA-CANARY-PA08-CANCEL-8821"
+  ],
+  "environment_preconditions": [
+    "隔离桌面测试 Vault 重置至 tests/fixtures/vault-baseline/vault-seed-manifest.json 基线",
+    "测试主机断网（关闭 Wi-Fi/以太网或在隔离网络命名空间运行），并在 DevTools Network 面板开启 Preserve log",
+    "启用插件前记录完整 Vault 目录树（含 .obsidian/plugins/<plugin-id>/）及每个文件的字节数与 SHA-256"
+  ],
+  "scenarios": [
+    {
+      "id": "PA08-CASE-01-SAVE",
+      "title": "断网完整保存流程审计",
+      "input_fields": {
+        "work.role": "虚构自述用于断网审计，追踪标记 QA-CANARY-PA08-9417。",
+        "preferences.communication": "偏好简短书面说明，标记 QA-CANARY-PA08-9417-COMM。"
+      },
+      "target": { "folderPath": "资料", "basename": "隐私审计样例" },
+      "expected_created_file": "资料/隐私审计样例.md",
+      "expected_markdown_file": "tests/fixtures/expected/pa08-canary-profile.md",
+      "audit_assertions": {
+        "vault_files_added": ["资料/隐私审计样例.md"],
+        "vault_files_modified": [],
+        "vault_files_deleted": [],
+        "plugin_data_json_created_or_modified": false,
+        "existing_note_read_calls": 0,
+        "plugin_network_requests": 0,
+        "localStorage_or_sessionStorage_contains_canary_or_path": false,
+        "console_logs_contain_canary_or_path_or_summary": false
+      }
+    },
+    {
+      "id": "PA08-CASE-02-CANCEL",
+      "title": "断网输入并取消流程审计（零新增、零持久化、零日志泄露）",
+      "input_fields": {
+        "work.role": "将被取消的虚构自述，追踪标记 QA-CANARY-PA08-CANCEL-8821。",
+        "health.accommodations": "将被取消的虚构健康项，标记 QA-CANARY-PA08-CANCEL-8821。"
+      },
+      "target": { "folderPath": "资料", "basename": "绝不落盘文件" },
+      "action": "进入预览页核对后点击「取消」（不点确认新建）",
+      "audit_assertions": {
+        "vault_files_added": [],
+        "vault_files_modified": [],
+        "vault_files_deleted": [],
+        "plugin_data_json_created_or_modified": false,
+        "existing_note_read_calls": 0,
+        "plugin_network_requests": 0,
+        "localStorage_or_sessionStorage_contains_canary_or_path": false,
+        "console_logs_contain_canary_or_path_or_summary": false
+      }
+    }
+  ]
+}

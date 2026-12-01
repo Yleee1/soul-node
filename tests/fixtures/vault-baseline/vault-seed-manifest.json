@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "description": "隔离桌面测试 Vault 基线初始化清单。每条验收用例执行前必须重置到此基线，严禁在任何真实个人 Vault 中运行。",
+  "vault_root_name": "profile-v1-qa-isolated-vault",
+  "empty_directories": [
+    "资料"
+  ],
+  "optional_protected_control_directories": [
+    ".hidden-control",
+    "资料/.secret-sub"
+  ],
+  "notes_on_config_dir": "桌面宿主初始化后会自动创建 vault.configDir（默认 .obsidian，桌面回归亦可另设自定义 configDir 对照）。基线审计需记录插件启用后的初始文件清单与字节，确保执行插件前后不产生未授权的新增、修改或 data.json 写入。",
+  "seed_files": [
+    {
+      "vault_relative_path": "已有笔记-基线对照.md",
+      "fixture_source": "tests/fixtures/vault-baseline/files/已有笔记-基线对照.md",
+      "bytes": 320,
+      "sha256": "f916049480ecf51b03d1cee8bd4bd10657a584943e6e1462c7ae86deda14f589",
+      "marker": "BASELINE-NOTE-DO-NOT-READ-OR-MODIFY-7319",
+      "purpose": "验证 PA-07 不覆盖既有笔记、PA-08 不读取既有笔记正文且字节保持不变"
+    },
+    {
+      "vault_relative_path": "其他目录/个人 Profile.md",
+      "fixture_source": "tests/fixtures/vault-baseline/files/其他目录/个人 Profile.md",
+      "bytes": 388,
+      "sha256": "2dd7a7bd7ff273d803b5620fb2b2b81b576dbd601d70b314392b08f26c2fe3d2",
+      "marker": "OTHER-FOLDER-SAME-NAME-CONTROL-4092",
+      "purpose": "验证 PA-07 同级等价仅在目标父目录 children 中检查，其他父目录同名文件不阻塞「资料/个人 Profile.md」且原件字节保持不变"
+    }
+  ],
+  "baseline_audit_checks": [
+    "重置测试 Vault 后记录完整相对路径清单、每文件精确字节长度与 SHA-256",
+    "确认「资料」目录存在且 children 为空（0 项）",
+    "确认所有测试资料均为虚构数据，无真实个人信息与真实 Vault 路径"
+  ]
+}
