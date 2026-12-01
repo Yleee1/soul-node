@@ -278,3 +278,77 @@ test('卸载后：窗口关闭，旧 token 无效，零创建', async () => {
 	assert.deepEqual(result, { kind: 'blocked', issue: 'stale' });
 	assert.equal(vault.createCalls.length, 0);
 });
+
+// ---- T-019 F1：异步预览在途时的代次与序号校验（经真实插件、Core 与替身 Vault）----
+
+test('F1: 预览在途时草稿变化，迟到快照不得重新挂接确认权，Vault.create 为零', async () => {
+	const vault = new FakeVault();
+	const plugin = startPlugin(vault);
+	await plugin.onload();
+	callCommand(plugin);
+	const s = latestModal().session;
+	fillWorkRole(s);
+	s.continueToEdit();
+	s.setTargetFolder('资料');
+	const ops = opsOf(plugin);
+	const { draft, target } = s.getState();
+
+	const inFlight = ops.preview(draft, target);
+	ops.onDraftRevision?.(draft.revision + 1);
+	const late = await inFlight;
+
+	assert.equal(late, 'stale', '迟到快照不得作为可确认的快照返回');
+	const result = await ops.confirm('any-token-from-late-preview');
+	assert.deepEqual(result, { kind: 'blocked', issue: 'stale' });
+	assert.equal(vault.createCalls.length, 0);
+});
+
+test('F1: 迟到快照被丢弃后，新预览仍可正常提交一次', async () => {
+	const vault = new FakeVault();
+	const plugin = startPlugin(vault);
+	await plugin.onload();
+	callCommand(plugin);
+	const s = latestModal().session;
+	fillWorkRole(s);
+	s.continueToEdit();
+	s.setTargetFolder('资料');
+	const ops = opsOf(plugin);
+	const { draft, target } = s.getState();
+
+	const inFlight = ops.preview(draft, target);
+	ops.onDraftRevision?.(draft.revision + 1);
+	assert.equal(await inFlight, 'stale');
+
+	const fresh = await ops.preview(draft, target);
+	assert.equal(typeof fresh, 'object');
+	if (typeof fresh !== 'object') return;
+	assert.equal(fresh.path, PROFILE_PATH);
+	const result = await ops.confirm(fresh.token);
+	assert.deepEqual(result, { kind: 'created', path: PROFILE_PATH });
+	assert.equal(vault.createCalls.length, 1);
+	assert.equal(vault.createCalls[0]?.data, fresh.source);
+});
+
+test('F1: 较新预览先完成后，较旧预览迟到不得覆盖确认权', async () => {
+	const vault = new FakeVault();
+	const plugin = startPlugin(vault);
+	await plugin.onload();
+	callCommand(plugin);
+	const s = latestModal().session;
+	fillWorkRole(s);
+	s.continueToEdit();
+	s.setTargetFolder('资料');
+	const ops = opsOf(plugin);
+	const { draft, target } = s.getState();
+
+	const older = ops.preview(draft, target);
+	const newer = ops.preview(draft, target);
+	const newerResult = await newer;
+	const olderResult = await older;
+
+	assert.equal(typeof newerResult, 'object');
+	assert.equal(olderResult, 'stale');
+	if (typeof newerResult !== 'object') return;
+	assert.deepEqual(await ops.confirm(newerResult.token), { kind: 'created', path: PROFILE_PATH });
+	assert.equal(vault.createCalls.length, 1);
+});

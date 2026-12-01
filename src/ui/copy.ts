@@ -50,8 +50,9 @@ export const UI_COPY = {
 	resaveCopyNotice: '另存会保留旧文件及外部读取方已有的副本。',
 
 	// 等待态（pending）
-	pendingHeading: '正在保存，可关闭窗口并到文件列表核对',
-	pendingNotice: '未结算前无法再次保存。若长时间未结算，请先在文件列表核对，再重开 Obsidian 并填写。',
+	// 中性表述：该状态可能处于复检、写入中或已发出写入尚未回报，界面无法区分（F3）。
+	pendingHeading: '上一次保存尚未结算',
+	pendingNotice: '此次保存仍在进行中或尚未回报结果。可关闭窗口并到文件列表核对；结算前无法再次保存，长时间未结算请先核对文件，再重开 Obsidian 并填写。',
 
 	// 成功反馈（created）
 	createdPrefix: '已新建 ',

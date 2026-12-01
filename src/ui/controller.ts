@@ -466,7 +466,12 @@ export class ProfileUiSessionController {
 		this.step = 'preview';
 		this.allSkipped = this.dimensions.size === 0;
 		this.emit();
+		const reqSessionId = this.sessionId;
 		await this.refreshFolders();
+		// 目录返回前若用户已退回填写、关闭或会话被替换，则不发起预览（避免残留 loading 与迟到的确认权）
+		if (this.closed || this.disposed || this.sessionId !== reqSessionId || this.step !== 'preview') {
+			return;
+		}
 		await this.requestPreview();
 	}
 
@@ -476,6 +481,12 @@ export class ProfileUiSessionController {
 		}
 		this.step = 'edit-fields';
 		this.allSkipped = this.dimensions.size === 0;
+		// 退回填写即放弃正在进行或已返回的预览：清空预览区域，并通知 Core 撤销已发出的确认权。
+		// 迟到的预览结果因步骤已变化而被丢弃，不会再更新本窗口。
+		this.snapshot = null;
+		this.previewIssue = null;
+		this.previewStatus = 'idle';
+		this.core.onDraftRevision?.(this.revision);
 		this.emit();
 	}
 
@@ -503,9 +514,12 @@ export class ProfileUiSessionController {
 			}
 			this.folders = Object.freeze([]);
 			this.foldersLoaded = true;
-			this.previewStatus = 'issue';
-			this.previewIssue = 'unavailable';
-			this.snapshot = null;
+			// 仅在仍处于预览步骤时呈现预览错误；已退回填写则不改动预览区域
+			if (this.step === 'preview') {
+				this.previewStatus = 'issue';
+				this.previewIssue = 'unavailable';
+				this.snapshot = null;
+			}
 			this.emit();
 		}
 	}
@@ -536,7 +550,8 @@ export class ProfileUiSessionController {
 	}
 
 	async requestPreview(): Promise<Snapshot | Issue | null> {
-		if (!this.isEditable()) {
+		// 只在预览步骤发起预览；返回填写后的请求不得启动预览（F2）
+		if (!this.isEditable() || this.step !== 'preview') {
 			return null;
 		}
 

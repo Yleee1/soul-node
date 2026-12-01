@@ -580,3 +580,96 @@ test('PA-07: 双击防重、pending 跨窗口锁、迟到结算不更新旧窗�
 	assert.equal(s2.getState().draft.fields.size, 0);
 	assert.equal(s2.getState().draft.dimensions.size, 0);
 });
+
+// ---- T-019 F2：返回修改的时机竞态（目录加载中、预览进行中）----
+
+function fillAndAdvanceToEdit(s: ProfileUiSessionController): void {
+	s.toggleDimension('work', true);
+	s.toggleField('work.role', true);
+	s.setFieldValue('work.role', '我曾经做展板');
+	s.setFieldInclude('work.role', true);
+	s.continueToEdit();
+}
+
+async function settle(predicate: () => boolean): Promise<void> {
+	for (let i = 0; i < 50 && !predicate(); i += 1) {
+		await Promise.resolve();
+	}
+}
+
+test('F2: 目录加载期间返回修改，迟到的目录结果不得发起预览，预览区不残留 loading', async () => {
+	const folderGate = createDeferred<FolderOption[]>();
+	const { calls, openModal } = createHarness({ listFolders: () => folderGate.promise });
+	const s = openModal();
+	fillAndAdvanceToEdit(s);
+
+	const pending = s.goToPreview();
+	assert.equal(s.getState().step, 'preview');
+	s.backToEditFields();
+	folderGate.resolve([{ folderPath: '' }, { folderPath: '资料' }]);
+	await pending;
+
+	assert.equal(calls.previews.length, 0, '返回后的迟到目录结果不得发起 preview');
+	const state = s.getState();
+	assert.equal(state.step, 'edit-fields');
+	assert.equal(state.previewStatus, 'idle', '预览状态不得停留在 loading');
+	assert.equal(state.snapshot, null);
+});
+
+test('F2: 预览进行中返回修改，迟到快照不得更新窗口，并撤销已发出的确认权', async () => {
+	const previewGate = createDeferred<Snapshot | Issue>();
+	let previewCalls = 0;
+	let captured: { draft: Draft; target: Target } | null = null;
+	const { calls, openModal } = createHarness({
+		preview: (draft, target) => {
+			previewCalls += 1;
+			captured = { draft, target };
+			return previewGate.promise;
+		},
+	});
+	const s = openModal();
+	fillAndAdvanceToEdit(s);
+
+	const pending = s.goToPreview();
+	await settle(() => previewCalls === 1);
+	assert.equal(previewCalls, 1, '预览应已发出');
+	assert.equal(s.getState().previewStatus, 'loading');
+
+	const revisionBefore = calls.revisions.length;
+	s.backToEditFields();
+	assert.equal(s.getState().previewStatus, 'idle', '返回后预览状态应立即复位');
+	assert.equal(calls.revisions.length, revisionBefore + 1, '返回应通知 Core 撤销已发出的确认权');
+
+	const late = captured as unknown as { draft: Draft; target: Target };
+	previewGate.resolve(makeSnapshot(late.draft, late.target, 'tok-late'));
+	await pending;
+
+	const state = s.getState();
+	assert.equal(state.step, 'edit-fields');
+	assert.equal(state.snapshot, null, '迟到快照不得显示或挂接');
+	assert.equal(state.previewStatus, 'idle');
+	assert.deepEqual(await s.confirmSave(), { kind: 'blocked', issue: 'stale' });
+	assert.equal(calls.confirms.length, 0, '迟到快照的 token 不得被确认');
+});
+
+test('F2: 返回后再次前进须重新预览，旧请求不覆盖新结果', async () => {
+	let previewCalls = 0;
+	const { openModal } = createHarness({
+		preview: async (draft, target) => {
+			previewCalls += 1;
+			return makeSnapshot(draft, target, `tok-${previewCalls}`);
+		},
+	});
+	const s = openModal();
+	fillAndAdvanceToEdit(s);
+
+	await s.goToPreview();
+	assert.equal(previewCalls, 1);
+	s.backToEditFields();
+	assert.equal(s.getState().snapshot, null);
+
+	await s.goToPreview();
+	assert.equal(previewCalls, 2);
+	assert.equal(s.getState().previewStatus, 'ready');
+	assert.equal(s.getState().snapshot?.token, 'tok-2');
+});

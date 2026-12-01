@@ -131,6 +131,10 @@ export function createProfileUiOps(deps: CoreOpsDeps): ProfileUiCoreOps {
 	const { core, vault } = deps;
 	let session: ProfileSession | null = null;
 	let issuer: ProfileSession | null = null;
+	// 代次：草稿变化、会话替换或关闭时递增；序号：每次预览递增。
+	// 异步预览返回时，只有代次与序号仍是最新，才允许挂接确认权（F1）。
+	let generation = 0;
+	let previewSeq = 0;
 
 	const ensureSession = (): ProfileSession => {
 		if (session === null || !session.isActive()) {
@@ -151,9 +155,13 @@ export function createProfileUiOps(deps: CoreOpsDeps): ProfileUiCoreOps {
 			}
 			if (!isSyncedWith(active, draft, target)) return 'unavailable';
 
+			const seq = ++previewSeq;
+			const gen = generation;
 			const issued = active.draft();
 			const result = await active.preview(issued, target);
 			if (typeof result === 'string') return result;
+			// 迟到结果：期间草稿/目标已变化、会话已替换或关闭，或已有更新的预览，则不挂接确认权
+			if (gen !== generation || seq !== previewSeq) return 'stale';
 			issuer = active;
 			// 快照 revision 映射回 UI 请求时的 revision，使 UI 的新鲜度判断与其自身计数一致。
 			return { ...result, revision: draft.revision };
@@ -167,18 +175,21 @@ export function createProfileUiOps(deps: CoreOpsDeps): ProfileUiCoreOps {
 		// UI 草稿或目标每次变化都会调用。Core 只在下次预览或自身状态变化时使旧 token 失效，
 		// 因此这里立即撤销确认权限：此后任何旧 token 都返回 stale，直到下一次预览。
 		onDraftRevision: () => {
+			generation += 1;
 			issuer = null;
 		},
 
 		beginSession: () => {
 			if (session !== null && session.isActive()) session.close();
 			session = core.openSession();
+			generation += 1;
 			issuer = null;
 		},
 
 		cancelSession: () => {
 			if (session !== null && session.isActive()) session.close();
 			session = null;
+			generation += 1;
 			issuer = null;
 		},
 
