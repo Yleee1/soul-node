@@ -1,0 +1,23 @@
+{
+	"name": "obsidian-profile-generator",
+	"version": "0.1.0",
+	"private": true,
+	"description": "个人 Profile 生成器：在 Obsidian 桌面端生成一份本地 Markdown 个人资料文件。",
+	"license": "UNLICENSED",
+	"main": "main.js",
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc --noEmit && node esbuild.config.mjs production",
+		"typecheck": "tsc --noEmit",
+		"test": "node esbuild.test.mjs && node --test \"build/tests/*.test.cjs\""
+	},
+	"devDependencies": {
+		"@types/node": "22.15.17",
+		"esbuild": "0.28.2",
+		"obsidian": "1.14.4",
+		"typescript": "5.9.3"
+	}
+}

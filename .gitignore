@@ -1,0 +1,16 @@
+# npm
+node_modules/
+
+# 构建产物：main.js 由 esbuild 生成，不入库；测试打包目录同样忽略
+main.js
+build/
+*.map
+
+# 插件运行时数据（首版不使用插件设置存储，此项防止误提交）
+data.json
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+*.iml
+.DS_Store
