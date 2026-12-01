@@ -1,0 +1,62 @@
+# 项目路由约定，由总控读取。此文件不由 Orca 自动加载。
+max_concurrent_workers: 3
+
+local_evidence:
+  detected_agents: [codex, claude, antigravity]
+  sources:
+    - Orca 在工作树所在主机的 Agent 检测
+    - 本机 Codex 模型缓存与可见会话
+    - T-001 的派发参数与实际运行会话
+
+# 观察到的单次会话不证明其他档位、未来权限或剩余额度。
+models:
+  sol:
+    recommendation: GPT-6.2 Sol
+    observed_id: gpt-6.2-sol
+    observed_efforts: [medium]
+    evidence: 本机缓存列出 ID，T-001 按 medium 派发并运行
+    other_efforts: pending_verification
+    account_permissions_and_quota: pending_verification
+  astra:
+    recommendation: GPT-6.2 Astra
+    observed_id: gpt-6.2-astra
+    observed_efforts: [medium]
+    evidence: 本机缓存列出 ID，可见现有会话显示 GPT-6.2-Astra medium
+    other_efforts: pending_verification
+    account_permissions_and_quota: pending_verification
+  luna:
+    recommendation: GPT Luna
+    observed_id: gpt-6-luna
+    observed_efforts: []
+    evidence: 本机缓存列出 ID，未提供已运行的会话档位
+    other_efforts: pending_verification
+    account_permissions_and_quota: pending_verification
+  opus:
+    recommendation: Claude Opus 5.5
+    observed_id: null
+    observed_efforts: []
+    other_efforts: pending_verification
+    account_permissions_and_quota: pending_verification
+  neon:
+    recommendation: Gemini 4 Neon
+    observed_id: null
+    observed_efforts: []
+    other_efforts: pending_verification
+    account_permissions_and_quota: pending_verification
+
+# 角色的思考档位均为推荐值，extra_high 为规范中的描述，派发前核对实际 CLI 值。
+roles:
+  orchestrator: { model: sol, efforts: [high, medium] }
+  bootstrap: { model: sol, efforts: [medium] }
+  architect: { model: astra, efforts: [high] }
+  spec_reviewer: { model: opus, efforts: [high] }
+  frontend: { model: neon, efforts: [medium] }
+  core_developer: { model: opus, efforts: [medium, high] }
+  template_developer: { model: sol, efforts: [medium] }
+  qa: { model: neon, efforts: [high, medium] }
+  integration: { model: sol, efforts: [high] }
+  code_reviewer: { model: astra, efforts: [high], fallback_models: [opus] }
+  debugger: { model: astra, efforts: [high, extra_high] }
+  documentation: { model: luna, efforts: [low], fallback_models: [sol] }
+
+fallback_policy: 优先验证列出的备用模型。无已列明备用模型时，按任务选择同等级的可用模型。记录替代原因和实际档位，跨厂商档位单独核实。
