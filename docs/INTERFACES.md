@@ -1,32 +1,33 @@
-# v1 候选模块接口
+# Profile v1 · 候选数据契约
 
-以下为内部 TypeScript 契约草案。Path 是通过规范校验后的 Vault 根相对路径（没有前导斜杠）。插件实例持有宿主 Vault；UI 不传 Vault 句柄、任意 Markdown 或路径清单给写入器。
+字段唯一键为[字段矩阵](DEVELOPMENT_REQUIREMENTS.md)的前缀、点和短名。中文标签用于显示。字段目录由 Core 发布，包含稳定键、标签、顺序和健康标志。不得从用户输入构造键或标题。
 
 ```ts
-type Path = string
-type Domain = 'body' | 'interest' | 'study' | 'language'
-type Options = { root: string; domains: readonly Domain[] }
-type Entry =
-  | { kind: 'dir'; path: Path; purpose: string }
-  | { kind: 'note'; path: Path; purpose: string; markdown: string; links: readonly Path[] }
-type Plan = { version: 1; home: Path; entries: readonly Entry[] }
-type Issue = { code: 'selection' | 'path' | 'duplicate' | 'occupied' |
-  'parent' | 'stale' | 'io' | 'busy'; path?: Path }
-type Preview = { token: string; plan: Plan; issues: readonly Issue[] }
-type ItemResult = { path: Path; state: 'created' | 'blocked' | 'uncertain' |
-  'unattempted'; issue?: Issue }
-type Result = { state: 'complete' | 'stopped' | 'failed'; items: readonly ItemResult[] }
-type Confirmation = { kind: 'result'; result: Result } |
-  { kind: 'review'; preview: Preview } | { kind: 'rejected'; issue: Issue }
+type Entry = Readonly<{ key: string; value: string }>
+type FieldInput = {
+  selected: boolean; value: string; include: boolean
+  healthConsentRevision?: number; valueRevision: number
+}
+type Draft = {
+  dimensions: ReadonlySet<string>; fields: ReadonlyMap<string, FieldInput>
+}
+type Target = { folderPath: string; basename: string }
+type Snapshot = Readonly<{ token: string; path: string; source: string;
+  count: number; healthCount: number }>
+type Issue = 'empty' | 'invalid' | 'unavailable' | 'occupied' | 'busy' | 'stale'
+type SaveResult = { kind: 'created'; path: string } |
+  { kind: 'blocked'; issue: Issue } | { kind: 'uncertain'; path: string }
 
-declare function buildPlan(input: Options): Plan | Issue
-declare function inspect(plan: Plan): Promise<readonly Issue[]>
-declare function preview(input: Options): Promise<Preview | Issue>
-declare function confirm(token: string): Promise<Confirmation>
+declare function project(draft: Draft): readonly Entry[]
+declare function render(entries: readonly Entry[]): string
+declare function preview(target: Target): Promise<Snapshot | Issue>
+declare function confirm(token: string): Promise<SaveResult>
 ```
 
-模板模块接收稳定领域 ID 与校验过的根路径，返回该领域两页的 Entry 数据。计划器决定首页和目录、统一链接与顺序，不读宿主状态。每条 links 存实际 .md 路径，用于核对 markdown 中的双链和预览。示例：选 language 时，Home 的唯一出链为 `个人知识库/语言/学习计划.md`；该入口的出链为 Home 和同目录的练习记录模板。完整路径只用于定址，显示名用领域名或页面标题。
+**project** 按目录顺序仅输出当前选中维度及字段、include 为真且非全空白的项。health 另需本会话逐项同意版本等于当前值版本。值变动递增版本，撤回同意或关闭写入即清除同意版本。界面只显示已选择的字段；退出时清理值和授权。渲染器只获得过滤后的列表，无权接触草稿。核心禁止重复键。
 
-preview 成功后会话保管深度只读的 Plan 及可见项的检查结果；token 只在当前 Vault、会话、版本和最后一次有效预览内有意义。预览数据是只读视图。改选、返回、关闭或抢先完成的新预览都会使旧 token 失效。confirm 在首个 await 之前验证并消费 token、取得锁；拒绝项不产生文件。复检有冲突时返回 review，刷新检查结果和 token；报告含 issues 时禁止确认，直到重新检查通过。输入错误无计划，I/O 检查异常也不可提交。
+**render** 遵循[完整样例](DEVELOPMENT_REQUIREMENTS.md)。UTF-8 无 BOM，行尾 LF，文件末尾一个 LF。固定 frontmatter 只有整数 profile_schema，v1 为 1。一级标题固定「个人 Profile」。摘要按 basic.intro、work.role、study.goal 顺序取首个已纳入字段，逐字摘录整项并标注其键；三者均缺省时整个「摘要」节省略。「自述」节内各项标题为固定中文标签加全角括号内稳定键。字段只在自述节计数一次。按样例的节间空行与标题顺序生成。
 
-写入器逐条 await，只使用该计划的 path 和 markdown。正常 resolve 后记 created；明确占用或父级异常记 blocked；宿主创建抛错且无法判定是否落盘记 uncertain，提示用户核对。剩余项记 unattempted。结果与计划路径逐项一一对应。仅所有项均 created 时返回 complete，并将本次创建返回的首页 TFile 交给入口；打开失败独立提示。停止请求在两次创建之间生效。失败或停止后的重试回到编辑，禁止沿用旧 token。将来若改变目录、内容或错误语义，须修订契约版本、关联验收并重新审查；没有磁盘计划需要迁移。
+每个值独立置于带 text 标记的反引号围栏中。围栏长度取 3 和「值中最长连续反引号数加 1」的较大者。值只将 CRLF、CR 规范为 LF，保留前后空格、换行及语义；写在起始围栏后换行，接完整值，再加一个结构性 LF 和闭合围栏。抽取时去掉这一个结构换行，保留原值末尾换行。HTML、标题、链接、冒号、三反引号等都是字面值。两个读者均应先识别围栏边界再解析标题。空值与未授权字段连键名一起省略，显式填写「没有」「不确定」仍是原文。不得生成推断、诊断或补全。格式变更若破坏提取规则则提升 schema 版本；读取方遇未知版本报告不支持，不套用 v1。
+
+**preview / confirm** 属于当前 Vault 会话。preview 用同一版本草稿和选定目标生成快照，检查返回前会话仍有效，并让 UI 以纯文本显示 source。token 绑定该快照、当前 Vault、活动会话；任何编辑或更新预览使旧 token 失效。confirm 同步检查、消费并锁住 token，异步复查父目录、目标及会话有效性，然后将原快照 source 直接传给 create。宿主确认新建方返回 created；明确占用为 blocked，无法判断是否落盘为 uncertain。禁止 UI 通过 confirm 传入替换正文或路径。
