@@ -4,9 +4,9 @@
 
 | 边界／唯一所有者 | 建议文件 | 输入输出与限制 |
 | --- | --- | --- |
-| 插件入口与构建／Integration | src/main.ts、manifest.json、package.json、锁文件与打包配置 | onload 注册命令、连接 UI 与 Core，onunload 释放会话及监听器。npm 管理工具，TypeScript 校验契约，esbuild 输出 main.js。 |
+| 插件入口与构建／Integration | src/main.ts、manifest.json、package.json、锁文件与打包配置 | onload 注册命令、连接 UI 与 Core，onunload 释放会话及监听器。npm 管理工具，TypeScript 校验契约，esbuild 输出 main.js。manifest 声明 isDesktopOnly: true。 |
 | 原生输入与预览／Frontend | src/ui/、styles.css | 维护窗口导航，呈现字段及逐项同意，调用核心编辑或确认操作，用纯文本控件展示快照。 |
-| 本地核心与共享契约／Core | src/core/、src/types/ | 管理字段目录、会话和提交锁；剔除空白与未授权字段，拥有路径及格式契约的共享类型。 |
+| 本地核心与共享契约／Core | src/core/、src/types/ | 管理字段目录、会话版本和实例级提交锁（create 挂起时跨窗口保留）；剔除空白与未授权字段，拥有路径及格式契约的共享类型。 |
 | Markdown／Template | src/templates/ | 纯函数接收获准键值，输出确定文本；摘要引用和围栏由同一渲染器产生。 |
 | Vault 适配／Core | src/vault/ | 从宿主取得当前库和文件夹元数据，校验已选位置、处理新建及错误。 |
 | 独立验证／QA | tests/fixtures/、分配的测试与报告 | 模拟竞争和保存异常，独立提取虚构 Profile，对照宿主和外部阅读结果。 |
