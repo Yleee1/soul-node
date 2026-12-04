@@ -2,7 +2,7 @@
 
 ## 1. 安装和启用
 
-1. 从 [v0.1.0 Release](https://github.com/Yleee1/obisidian-plugin/releases/tag/v0.1.0) 下载名为 `personal-profile-generator-0.1.0-248ff01.zip` 的附件。
+1. 从 [v0.1.0 Release](https://github.com/Yleee1/soul-node/releases/tag/v0.1.0) 下载名为 `personal-profile-generator-0.1.0-248ff01.zip` 的附件。
 2. 解压，把得到的 `personal-profile-generator` 文件夹复制到要使用的 Vault 的 `.obsidian/plugins/`。如果系统隐藏了 `.obsidian`，先在文件管理器显示隐藏文件。如果没有 `plugins`，在 `.obsidian` 里创建它。确认最终目录只有一层插件同名文件夹：
 
    ```text

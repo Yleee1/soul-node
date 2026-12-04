@@ -25,4 +25,4 @@ npm test
 
 v0.1.0 发布包对应 `248ff01`，已通过 110 项自动测试。用户在桌面 Obsidian 中试装并确认可以生成 Profile。清单要求桌面版，声明最低版本为 0.13.31，该最低版本尚未实测。中文输入法 Esc、不同文件系统的同名行为和外部 Agent 读取等专项仍需按[测试计划](TEST_PLAN.md)验证。
 
-[发布页](https://github.com/Yleee1/obisidian-plugin/releases/tag/v0.1.0)记录了发布 ZIP 的 SHA-256，可用 `shasum -a 256 <安装包文件>` 比对。
+[发布页](https://github.com/Yleee1/soul-node/releases/tag/v0.1.0)记录了发布 ZIP 的 SHA-256，可用 `shasum -a 256 <安装包文件>` 比对。

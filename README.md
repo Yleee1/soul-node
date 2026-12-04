@@ -6,7 +6,7 @@
 
 Switching AI assistants often means introducing yourself again: what you work on, what matters to you, and how you like to receive answers. This Obsidian desktop plugin helps you keep that background in your local vault. You can make a separate profile for each use case and share only the file you choose.
 
-[Download v0.1.0](https://github.com/Yleee1/obisidian-plugin/releases/download/v0.1.0/personal-profile-generator-0.1.0-248ff01.zip) · [User guide (Chinese)](docs/USAGE.md) · [Release history](https://github.com/Yleee1/obisidian-plugin/releases)
+[Download v0.1.0](https://github.com/Yleee1/soul-node/releases/download/v0.1.0/personal-profile-generator-0.1.0-248ff01.zip) · [User guide (Chinese)](docs/USAGE.md) · [Release history](https://github.com/Yleee1/soul-node/releases)
 
 ## What you can do
 
@@ -70,6 +70,6 @@ npm run build
 npm test
 ```
 
-When reporting a problem, include your Obsidian version, operating system, steps to reproduce it, and a fictional example. [Report an issue](https://github.com/Yleee1/obisidian-plugin/issues)
+When reporting a problem, include your Obsidian version, operating system, steps to reproduce it, and a fictional example. [Report an issue](https://github.com/Yleee1/soul-node/issues)
 
 [Build and test instructions (Chinese)](docs/INSTALL.md) · [Specification (Chinese)](docs/README.md)

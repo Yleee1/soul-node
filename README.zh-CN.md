@@ -6,7 +6,7 @@
 
 每次换一个 AI 助手，你可能都要重新介绍自己：在做什么、关心什么、喜欢怎样的回答。这个 Obsidian 桌面插件让你把这些背景整理到本地 Vault，按不同场景生成不同的 Profile，再挑一份交给你允许读取它的工具。
 
-[下载 v0.1.0](https://github.com/Yleee1/obisidian-plugin/releases/download/v0.1.0/personal-profile-generator-0.1.0-248ff01.zip) · [使用教程](docs/USAGE.md) · [版本记录](https://github.com/Yleee1/obisidian-plugin/releases)
+[下载 v0.1.0](https://github.com/Yleee1/soul-node/releases/download/v0.1.0/personal-profile-generator-0.1.0-248ff01.zip) · [使用教程](docs/USAGE.md) · [版本记录](https://github.com/Yleee1/soul-node/releases)
 
 ## 你可以用它做什么
 
@@ -70,6 +70,6 @@ npm run build
 npm test
 ```
 
-遇到问题时，可在 GitHub Issues 中附上 Obsidian 版本、系统、操作步骤和虚构示例，避免贴出个人资料。 [提交反馈](https://github.com/Yleee1/obisidian-plugin/issues)
+遇到问题时，可在 GitHub Issues 中附上 Obsidian 版本、系统、操作步骤和虚构示例，避免贴出个人资料。 [提交反馈](https://github.com/Yleee1/soul-node/issues)
 
 [构建与测试说明](docs/INSTALL.md) · [规格索引](docs/README.md)
